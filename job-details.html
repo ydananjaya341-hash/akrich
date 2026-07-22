@@ -260,7 +260,7 @@
             /* --- APPLICATION BUTTONS LOGIC --- */
             let applyButtons = [];
             
-            // 1. Primary Method (Strictly uses Application Link from Admin)
+            // 1. Primary Website/Link Apply Button
             if (job.applicationLink) {
                 let href = job.applicationLink.trim();
                 
@@ -279,24 +279,18 @@
                     </a>
                 `);
             } 
-            // Fallback just in case it's specifically marked as Walk-In
-            else if (job.applicationMethod === 'Walk-in') {
+
+            // 2. Email Apply Button (Uses Destination Email)
+            if (job.destinationEmail) {
+                const subject = encodeURIComponent(`Job Application: ${job.position || job.title} (Ref: ${id.substring(0,7).toUpperCase()})`);
                 applyButtons.push(`
-                    <button class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-amber-600 text-white font-bold rounded-xl cursor-default shadow-md text-sm w-full md:w-auto">
-                        <i data-lucide="footprints" class="w-4 h-4"></i> Walk-in Interviews
-                    </button>
-                `);
-            } 
-            // Link is missing completely
-            else {
-                 applyButtons.push(`
-                    <button class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-slate-300 text-slate-500 font-bold rounded-xl cursor-not-allowed shadow-md text-sm w-full md:w-auto" disabled>
-                        <i data-lucide="link-2-off" class="w-4 h-4"></i> Link Unavailable
-                    </button>
+                    <a href="mailto:${job.destinationEmail}?subject=${subject}" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 shadow-md transition-all text-sm w-full md:w-auto">
+                        <i data-lucide="mail" class="w-4 h-4"></i> Apply via Email
+                    </a>
                 `);
             }
 
-            // 2. WhatsApp Button (Only shows if admin entered a WhatsApp Number)
+            // 3. WhatsApp Button (Only shows if admin entered a WhatsApp Number)
             if (job.whatsappNumber) {
                 const cleanWa = job.whatsappNumber.replace(/[^0-9+]/g, '');
                 const message = encodeURIComponent(`Hi, I'm inquiring about the ${job.position || job.title} vacancy (Ref: ${id.substring(0,7).toUpperCase()}).`);
@@ -306,6 +300,23 @@
                         <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
                     </a>
                 `);
+            }
+
+            // Fallback just in case no links are provided but it's Walk-in
+            if (applyButtons.length === 0) {
+                if (job.applicationMethod === 'Walk-in') {
+                    applyButtons.push(`
+                        <button class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-amber-600 text-white font-bold rounded-xl cursor-default shadow-md text-sm w-full md:w-auto">
+                            <i data-lucide="footprints" class="w-4 h-4"></i> Walk-in Interviews
+                        </button>
+                    `);
+                } else {
+                     applyButtons.push(`
+                        <button class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-slate-300 text-slate-500 font-bold rounded-xl cursor-not-allowed shadow-md text-sm w-full md:w-auto" disabled>
+                            <i data-lucide="link-2-off" class="w-4 h-4"></i> Link Unavailable
+                        </button>
+                    `);
+                }
             }
 
             const buttonsHtml = applyButtons.join('');
