@@ -17,39 +17,12 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* Vertical Text for Sidebar Tab (Crucial for the classic TopJobs feel but modern) */
+        /* Vertical Text for Sidebar Tab */
         .vertical-tab-text {
             writing-mode: vertical-rl;
             transform: rotate(180deg);
             text-orientation: mixed;
             white-space: nowrap;
-        }
-
-        /* Circular Progress for Dashboard */
-        .circular-progress {
-            position: relative;
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
-            background: conic-gradient(#e11d48 0deg, #f1f5f9 0deg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.5s ease-in-out;
-        }
-        .circular-progress::before {
-            content: "";
-            position: absolute;
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background-color: white;
-        }
-        .progress-value {
-            position: relative;
-            font-size: 2rem;
-            font-weight: 700;
-            color: #1e293b;
         }
     </style>
 </head>
@@ -108,13 +81,13 @@
     <!-- SLIDING CATEGORY SIDEBAR -->
     <div id="category-backdrop" class="fixed inset-0 top-[64px] bg-slate-900/60 z-[45] hidden transition-opacity lg:bg-transparent lg:pointer-events-none" onclick="window.toggleCategorySidebar()"></div>
 
-    <!-- The Drawer -->
-    <div id="category-sidebar" class="fixed top-[64px] left-0 h-[calc(100vh-64px)] w-[280px] sm:w-[320px] bg-white shadow-[15px_0_30px_-5px_rgba(0,0,0,0.15)] z-[50] transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col border-r border-slate-200">
+    <!-- The Drawer (Made Thinner: 220px/240px) -->
+    <div id="category-sidebar" class="fixed top-[64px] left-0 h-[calc(100vh-64px)] w-[220px] sm:w-[240px] bg-white shadow-[15px_0_30px_-5px_rgba(0,0,0,0.15)] z-[50] transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col border-r border-slate-200">
         
         <!-- Toggle Tab sticking out on the right edge -->
-        <button onclick="window.toggleCategorySidebar()" class="absolute -right-[46px] top-12 bg-rose-600 text-white rounded-r-xl shadow-[5px_0_10px_-3px_rgba(0,0,0,0.3)] hover:bg-rose-700 transition-colors flex flex-col items-center justify-center py-5 w-[46px] border border-l-0 border-rose-700 pointer-events-auto z-[55]">
+        <button onclick="window.toggleCategorySidebar()" class="absolute -right-[46px] top-12 bg-rose-600 text-white rounded-r-xl shadow-[5px_0_10px_-3px_rgba(0,0,0,0.3)] hover:bg-rose-700 transition-colors flex flex-col items-center justify-center py-6 w-[46px] border border-l-0 border-rose-700 pointer-events-auto z-[55]">
             <i id="category-toggle-icon" data-lucide="chevron-right" class="w-5 h-5 mb-3 transition-transform"></i>
-            <span id="category-toggle-text" class="vertical-tab-text font-bold tracking-widest text-sm uppercase">Categories</span>
+            <span id="category-toggle-text" class="vertical-tab-text font-bold tracking-widest text-xs uppercase">Show Job Categories</span>
         </button>
         
         <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-5 text-white font-bold flex justify-between items-center shrink-0 border-b-4 border-rose-600">
@@ -132,7 +105,6 @@
     <!-- END SIDEBAR -->
 
     <main class="flex-1 pb-12 flex flex-col pt-6 z-10 relative">
-        <!-- ================= HOME VIEW ================= -->
         <div id="view-home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 fade-in w-full">
             
             <!-- Search Bar -->
@@ -149,18 +121,37 @@
                 </button>
             </div>
 
-            <!-- Job Grid Container (Full Width since sidebar is floating) -->
+            <!-- Job Listings Container -->
             <div class="flex-1">
-                <div class="flex justify-between items-center mb-6 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                    <h2 class="text-xl md:text-2xl font-black text-slate-800 tracking-tight" id="grid-title">Latest Active Jobs Live</h2>
-                    <span id="job-count" class="px-3 py-1 bg-rose-100 text-rose-700 text-sm font-bold rounded-full">0 Jobs</span>
+                <!-- Header with View Toggles -->
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center mb-6 bg-white p-4 rounded-xl border border-slate-200 shadow-sm gap-4">
+                    <h2 class="text-xl md:text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                        Latest Active Jobs Live
+                        <span id="job-count" class="px-3 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded-full">0 Jobs</span>
+                    </h2>
+                    
+                    <!-- List vs Grid Toggle -->
+                    <div class="flex bg-slate-100 rounded-lg p-1 border border-slate-200 self-start sm:self-auto">
+                        <button onclick="window.setViewMode('grid')" id="btn-view-grid" class="p-1.5 rounded bg-white shadow-sm text-rose-600 transition-colors" title="Grid View">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="window.setViewMode('list')" id="btn-view-list" class="p-1.5 rounded text-slate-400 hover:text-slate-600 transition-colors" title="List View">
+                            <i data-lucide="list" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
                 
+                <!-- Dynamic Jobs Grid/List -->
                 <div id="job-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     <div class="col-span-full py-16 text-center text-slate-500 bg-white rounded-2xl border border-slate-200 shadow-sm">
                         <i data-lucide="loader-2" class="w-10 h-10 animate-spin mx-auto mb-4 text-rose-600"></i>
                         <p class="font-medium text-lg">Loading active jobs...</p>
                     </div>
+                </div>
+
+                <!-- Pagination Controls -->
+                <div id="pagination-controls" class="mt-8 flex justify-center items-center gap-2 fade-in">
+                    <!-- Injected via JS -->
                 </div>
             </div>
         </div>
@@ -174,8 +165,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         // Initialize Firebase
         const firebaseConfig = {
@@ -191,12 +182,12 @@
         const db = getFirestore(app);
         
         let currentUser = null;
-        window.currentView = 'home';
-        window.allActiveJobs = [];
         
-        // --- STREAMING_CHUNK: Reading URL Parameter for Category ---
-        const urlParams = new URLSearchParams(window.location.search);
-        window.currentCategory = urlParams.get('category') || null;
+        // Settings for View & Pagination
+        window.allActiveJobs = [];
+        window.currentViewMode = 'grid'; // 'grid' or 'list'
+        window.currentPage = 1;
+        window.jobsPerPage = 30;
 
         // --- GLOBAL UI FUNCTIONS ---
         window.showToast = (message, type = 'success') => {
@@ -209,23 +200,7 @@
             setTimeout(() => toast.classList.add('hidden'), 3000);
         };
 
-        // --- AUTH LOGIC (Google Sign-In) ---
-        window.googleSignIn = async () => {
-            const provider = new GoogleAuthProvider();
-            try {
-                const result = await signInWithPopup(auth, provider);
-                const user = result.user;
-                const userRef = doc(db, "users", user.uid);
-                const userSnap = await getDoc(userRef);
-                if (!userSnap.exists()) {
-                    await setDoc(userRef, { email: user.email, name: user.displayName, createdAt: new Date().toISOString(), photoURL: user.photoURL, profile: {} });
-                }
-                window.showToast("Signed in successfully!", "success");
-            } catch (error) {
-                window.showToast("Sign in failed.", "error");
-            }
-        };
-
+        // --- AUTH LOGIC ---
         window.handleLogout = () => {
             signOut(auth).then(() => {
                 window.showToast("Logged out.", "success");
@@ -240,22 +215,15 @@
                                  <button onclick="window.handleLogout()" class="text-slate-400 hover:text-rose-600 ml-2" title="Logout"><i data-lucide="log-out" class="w-5 h-5"></i></button>`;
                 document.getElementById('auth-section-desktop').innerHTML = navHtml;
                 document.getElementById('auth-section-mobile').innerHTML = navHtml.replace('px-4 py-2', 'w-full px-4 py-2 justify-center');
-                
-                // Ensure home view stays visible
-                document.getElementById('view-home').classList.remove('hidden-view');
             } else {
                 const loginBtnHtml = `<a href="login.html" class="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors shadow-sm font-medium"><i data-lucide="log-in" class="w-4 h-4 text-slate-500"></i> Log in / Sign in</a>`;
                 document.getElementById('auth-section-desktop').innerHTML = loginBtnHtml;
                 document.getElementById('auth-section-mobile').innerHTML = loginBtnHtml.replace('px-4 py-2', 'w-full px-4 py-2 justify-center');
-                
-                // Ensure home view stays visible
-                document.getElementById('view-home').classList.remove('hidden-view');
             }
             lucide.createIcons();
         });
 
-
-        // --- STREAMING_CHUNK: Sidebar Toggle Logic ---
+        // --- SIDEBAR LOGIC ---
         window.isCategorySidebarOpen = false;
         
         window.toggleCategorySidebar = () => {
@@ -267,24 +235,19 @@
             window.isCategorySidebarOpen = !window.isCategorySidebarOpen;
             
             if (window.isCategorySidebarOpen) {
-                // Open state
                 sidebar.classList.remove('-translate-x-full');
                 backdrop.classList.remove('hidden');
                 icon.setAttribute('data-lucide', 'chevron-left');
-                text.innerText = 'HIDE';
+                text.innerText = 'HIDE JOB CATEGORIES';
             } else {
-                // Closed state
                 sidebar.classList.add('-translate-x-full');
                 backdrop.classList.add('hidden');
                 icon.setAttribute('data-lucide', 'chevron-right');
-                text.innerText = 'CATEGORIES';
+                text.innerText = 'SHOW JOB CATEGORIES';
             }
             lucide.createIcons();
         };
 
-        // --- STREAMING_CHUNK: Filtering & Rendering Logic ---
-        
-        // 1. Load Categories from DB and render New Tab Links
         const loadCategories = async () => {
             try {
                 const settingsDoc = await getDoc(doc(db, "settings", "form_options"));
@@ -294,21 +257,16 @@
                 }
                 
                 const catList = document.getElementById('category-list');
-                
-                // Active class variables
                 const activeClasses = 'bg-rose-100 text-rose-800 border-l-4 border-rose-600 shadow-inner';
                 const inactiveClasses = 'border-l-4 border-transparent text-slate-700 hover:bg-slate-100';
                 
-                // All Categories Option (Navigates to root index.html in same tab)
-                let html = `<li><a href="index.html" class="block px-6 py-4 text-sm font-bold transition-all ${!window.currentCategory ? activeClasses : inactiveClasses}">All Active Jobs</a></li>`;
+                // Uses categories.html to handle category views exactly as requested
+                let html = `<li><a href="index.html" class="block px-6 py-4 text-sm font-bold transition-all ${activeClasses}">All Active Jobs</a></li>`;
                 
-                // Dynamic Categories (Opens in NEW TAB as requested)
                 categories.forEach(cat => {
-                    const isActive = window.currentCategory === cat;
                     html += `<li>
-                                <a href="categories.html?category=${encodeURIComponent(cat)}" target="_blank" class="flex justify-between items-center px-6 py-4 text-sm font-bold transition-all ${isActive ? activeClasses : inactiveClasses}">
+                                <a href="categories.html?category=${encodeURIComponent(cat)}" target="_blank" class="flex justify-between items-center px-6 py-4 text-sm font-bold transition-all ${inactiveClasses}">
                                     ${cat}
-                                    ${isActive ? '<i data-lucide="chevron-right" class="w-4 h-4 text-rose-600"></i>' : ''}
                                 </a>
                              </li>`;
                 });
@@ -320,95 +278,192 @@
             }
         };
 
-        // 2. Render Jobs Grid based on currentCategory
-        window.renderJobs = () => {
-            const grid = document.getElementById('job-grid');
-            const titleEl = document.getElementById('grid-title');
-            let filteredJobs = window.allActiveJobs;
+        // --- VIEW MODE & PAGINATION LOGIC ---
+        window.setViewMode = (mode) => {
+            window.currentViewMode = mode;
             
-            // Update Title Based on URL param
-            if(window.currentCategory) {
-                titleEl.innerHTML = `<span class="text-slate-400 font-medium text-lg md:text-xl">Category:</span> <span class="text-rose-700">${window.currentCategory}</span>`;
-                filteredJobs = window.allActiveJobs.filter(job => job.jobCategory === window.currentCategory);
+            // Update button styles
+            const btnGrid = document.getElementById('btn-view-grid');
+            const btnList = document.getElementById('btn-view-list');
+            
+            if (mode === 'grid') {
+                btnGrid.className = 'p-1.5 rounded bg-white shadow-sm text-rose-600 transition-colors';
+                btnList.className = 'p-1.5 rounded text-slate-400 hover:text-slate-600 transition-colors';
             } else {
-                titleEl.innerHTML = `Latest Active Jobs Live`;
+                btnList.className = 'p-1.5 rounded bg-white shadow-sm text-rose-600 transition-colors';
+                btnGrid.className = 'p-1.5 rounded text-slate-400 hover:text-slate-600 transition-colors';
             }
             
-            // Update counter
-            document.getElementById('job-count').innerText = `${filteredJobs.length} Job${filteredJobs.length !== 1 ? 's' : ''}`;
+            // Re-render the current page
+            window.renderJobs();
+        };
+
+        window.changePage = (page) => {
+            window.currentPage = page;
+            window.renderJobs();
+            window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to top smoothly
+        };
+
+        const renderPagination = (totalPages) => {
+            const container = document.getElementById('pagination-controls');
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
             
-            if(filteredJobs.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-20 text-center bg-white rounded-2xl border border-slate-200 shadow-sm">
+            let html = '';
+            
+            // Previous Button
+            html += `<button onclick="window.changePage(${window.currentPage - 1})" ${window.currentPage === 1 ? 'disabled class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"'}><i data-lucide="chevron-left" class="w-4 h-4"></i></button>`;
+            
+            // Sliding Window for Page Numbers (max 5 buttons shown)
+            let startPage = Math.max(1, window.currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            if (endPage - startPage < 4) {
+                startPage = Math.max(1, endPage - 4);
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                if (i === window.currentPage) {
+                    html += `<button class="px-4 py-1.5 rounded-lg bg-rose-600 text-white font-bold shadow-sm">${i}</button>`;
+                } else {
+                    html += `<button onclick="window.changePage(${i})" class="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors font-medium">${i}</button>`;
+                }
+            }
+
+            // Next Button
+            html += `<button onclick="window.changePage(${window.currentPage + 1})" ${window.currentPage === totalPages ? 'disabled class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"'}><i data-lucide="chevron-right" class="w-4 h-4"></i></button>`;
+            
+            container.innerHTML = html;
+            lucide.createIcons();
+        };
+
+        // --- RENDERING LOGIC ---
+        window.renderJobs = () => {
+            const gridContainer = document.getElementById('job-grid');
+            let filteredJobs = window.allActiveJobs;
+            
+            const totalJobs = filteredJobs.length;
+            document.getElementById('job-count').innerText = `${totalJobs} Job${totalJobs !== 1 ? 's' : ''}`;
+            
+            if(totalJobs === 0) {
+                gridContainer.className = 'grid grid-cols-1';
+                gridContainer.innerHTML = `<div class="col-span-full py-20 text-center bg-white rounded-2xl border border-slate-200 shadow-sm">
                     <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i data-lucide="search-x" class="w-8 h-8 text-slate-400"></i>
                     </div>
                     <h3 class="text-lg font-bold text-slate-700 mb-1">No vacancies found</h3>
-                    <p class="text-slate-500 text-sm">There are currently no active jobs in ${window.currentCategory ? `the "${window.currentCategory}" category` : 'the system'}.</p>
+                    <p class="text-slate-500 text-sm">There are currently no active jobs in the system.</p>
                 </div>`;
-            } else {
-                grid.innerHTML = filteredJobs.map(job => {
-                    
-                    // Format Dates
-                    let openingDate = 'N/A';
-                    if(job.createdAt) openingDate = new Date(job.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-                    
-                    let closingDate = 'N/A';
-                    if(job.expiresAt) {
-                        closingDate = new Date(job.expiresAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-                    } else if (job.createdAt) {
-                        const d = new Date(job.createdAt);
-                        d.setDate(d.getDate() + 14); // Fallback: +14 days
-                        closingDate = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-                    }
+                document.getElementById('pagination-controls').innerHTML = '';
+                lucide.createIcons();
+                return;
+            }
 
+            // Calculations for Pagination
+            const totalPages = Math.ceil(totalJobs / window.jobsPerPage);
+            if (window.currentPage > totalPages) window.currentPage = totalPages || 1;
+            
+            const startIndex = (window.currentPage - 1) * window.jobsPerPage;
+            const paginatedJobs = filteredJobs.slice(startIndex, startIndex + window.jobsPerPage);
+
+            // Layout Settings
+            if (window.currentViewMode === 'grid') {
+                gridContainer.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6';
+            } else {
+                gridContainer.className = 'flex flex-col gap-4';
+            }
+
+            gridContainer.innerHTML = paginatedJobs.map(job => {
+                
+                // Format Dates
+                let openingDate = 'N/A';
+                if(job.createdAt) openingDate = new Date(job.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                
+                let closingDate = 'N/A';
+                if(job.expiresAt) {
+                    closingDate = new Date(job.expiresAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                } else if (job.createdAt) {
+                    const d = new Date(job.createdAt);
+                    d.setDate(d.getDate() + 14); // Fallback: +14 days
+                    closingDate = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                }
+
+                // GRID VIEW HTML
+                if (window.currentViewMode === 'grid') {
                     return `
                         <a href="job-details.html?id=${job.id}" target="_blank" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-rose-300 cursor-pointer transition-all duration-300 flex flex-col relative group overflow-hidden block">
-                            
-                            <!-- Accent bar top -->
                             <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-slate-200 to-slate-300 group-hover:from-rose-500 group-hover:to-orange-400 transition-all duration-300"></div>
                             
                             <div class="flex-1 mt-2">
                                 <h3 class="text-xl font-bold text-slate-800 group-hover:text-rose-600 line-clamp-2 leading-tight mb-3">${job.title || job.position || 'Untitled Position'}</h3>
-                                
                                 <div class="text-sm font-semibold text-slate-600 flex items-center gap-2 mb-1.5">
                                     <i data-lucide="building" class="w-4 h-4 text-slate-400 shrink-0"></i> ${job.company || job.companyName || 'Unknown Company'}
                                 </div>
                                 <div class="text-sm text-slate-500 flex items-center gap-2 mb-4">
                                     <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 shrink-0"></i> ${job.district || job.location || 'Sri Lanka'}
                                 </div>
-                                
                                 ${job.jobCategory ? `<span class="inline-block px-3 py-1 bg-rose-50 border border-rose-100 text-rose-700 text-[10px] font-bold rounded-lg uppercase tracking-wider">${job.jobCategory}</span>` : ''}
                             </div>
                             
                             <!-- Prominent Date Footer -->
                             <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col gap-2 -mx-6 -mb-6 px-6 py-4 bg-slate-50 group-hover:bg-rose-50/30 transition-colors">
                                 <div class="flex justify-between items-center text-sm">
-                                    <span class="text-slate-500 font-medium flex items-center gap-1.5">
-                                        <i data-lucide="calendar" class="w-4 h-4"></i> Opened:
-                                    </span>
+                                    <span class="text-slate-500 font-medium flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4"></i> Opened:</span>
                                     <span class="font-bold text-slate-700">${openingDate}</span>
                                 </div>
                                 <div class="flex justify-between items-center text-sm">
-                                    <span class="text-rose-600 font-medium flex items-center gap-1.5">
-                                        <i data-lucide="calendar-clock" class="w-4 h-4"></i> Closes:
-                                    </span>
+                                    <span class="text-rose-600 font-medium flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4"></i> Closes:</span>
                                     <span class="font-bold text-rose-700">${closingDate}</span>
                                 </div>
                             </div>
                         </a>
                     `;
-                }).join('');
-            }
+                } 
+                // LIST VIEW HTML
+                else {
+                    return `
+                        <a href="job-details.html?id=${job.id}" target="_blank" class="bg-white rounded-xl p-4 md:p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-rose-300 cursor-pointer transition-all flex flex-col md:flex-row gap-4 md:items-center relative group overflow-hidden block">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-slate-200 to-slate-300 group-hover:from-rose-500 group-hover:to-orange-400 transition-all duration-300"></div>
+                            
+                            <div class="flex-1 pl-3">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-lg font-bold text-slate-800 group-hover:text-rose-600 leading-tight mb-1 pr-2">${job.title || job.position || 'Untitled Position'}</h3>
+                                    ${job.jobCategory ? `<span class="hidden md:inline-block px-2 py-1 bg-rose-50 border border-rose-100 text-rose-700 text-[10px] font-bold rounded flex-shrink-0 uppercase tracking-wider whitespace-nowrap ml-2">${job.jobCategory}</span>` : ''}
+                                </div>
+                                
+                                <div class="flex flex-wrap gap-x-6 gap-y-1 mt-1 text-sm text-slate-600 font-medium">
+                                    <span class="flex items-center gap-1.5"><i data-lucide="building" class="w-4 h-4 text-slate-400"></i> ${job.company || job.companyName || 'Unknown Company'}</span>
+                                    <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i> ${job.district || job.location || 'Sri Lanka'}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 md:mt-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 flex flex-row md:flex-col justify-between md:justify-center md:items-end gap-1 md:w-48 flex-shrink-0">
+                                <div class="text-xs text-slate-500 font-medium"><span class="md:hidden">Opened: </span>${openingDate}</div>
+                                <div class="text-sm font-bold text-rose-600 flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4"></i> <span class="md:hidden">Closes: </span>${closingDate}</div>
+                            </div>
+                        </a>
+                    `;
+                }
+
+            }).join('');
+            
+            renderPagination(totalPages);
             lucide.createIcons();
         };
 
-        // 3. Fetch Live Jobs
+        // 4. Fetch Live Jobs
         const jobsQuery = query(collection(db, "vacancies"), where("status", "==", "active"));
         onSnapshot(jobsQuery, (snapshot) => {
             window.allActiveJobs = [];
             snapshot.forEach((doc) => window.allActiveJobs.push({ id: doc.id, ...doc.data() }));
             window.allActiveJobs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-            window.renderJobs(); // Will automatically filter based on URL category
+            
+            // Reset to page 1 when new data comes in unless we're just updating
+            if(window.currentPage > Math.ceil(window.allActiveJobs.length / window.jobsPerPage)){
+                window.currentPage = 1;
+            }
+            window.renderJobs(); 
         }, (error) => {
             console.error("Error loading jobs:", error);
             document.getElementById('job-grid').innerHTML = '<div class="col-span-full p-8 text-center text-rose-500 bg-rose-50 rounded-xl">Could not load jobs. Please check database permissions.</div>';
